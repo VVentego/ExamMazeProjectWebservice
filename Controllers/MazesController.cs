@@ -24,10 +24,10 @@ public class MazeController : ControllerBase
     }
 
     // GET: api/Maze/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Maze>> GetMaze(int id)
+    [HttpGet("{name}")]
+    public async Task<ActionResult<Maze>> GetMaze(string name)
     {
-        var maze = await _context.Mazes.Include(m => m.Tiles).FirstOrDefaultAsync(m => m.MazeId == id);
+        var maze = await _context.Mazes.Include(m => m.Tiles).FirstOrDefaultAsync(m => m.Name == name);
         if (maze == null) return NotFound();
         return maze;
     }
@@ -52,14 +52,14 @@ public class MazeController : ControllerBase
     {
         _context.Mazes.Add(maze);
         await _context.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetMaze), new { id = maze.MazeId }, maze);
+        return CreatedAtAction(nameof(GetMaze), new { name = maze.Name }, maze);
     }
 
     // PUT: api/Maze/5
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutMaze(int id, Maze maze)
+    [HttpPut("{name}")]
+    public async Task<IActionResult> PutMaze(string name, Maze maze)
     {
-        if (id != maze.MazeId) return BadRequest();
+        if (name != maze.Name) return BadRequest();
 
         _context.Entry(maze).State = EntityState.Modified;
         await _context.SaveChangesAsync();
@@ -68,15 +68,65 @@ public class MazeController : ControllerBase
     }
 
     // DELETE: api/Maze/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteMaze(int id)
+    [HttpDelete("{name}")]
+    public async Task<IActionResult> DeleteMaze(string name)
     {
-        var maze = await _context.Mazes.FindAsync(id);
+        var maze = await _context.Mazes.FindAsync(name);
         if (maze == null) return NotFound();
 
         _context.Mazes.Remove(maze);
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    [HttpPost("GenerateMaze")]
+    public async Task<IActionResult> GenerateMaze(int rows, int columns)
+    {
+        if (rows < 2 || columns < 2)
+            return BadRequest("Maze must be at least 2x2 in size.");
+
+        string mazeName = $"Maze{rows}x{columns}";
+
+        // Delete any existing maze with same name
+        var existingMaze = await _context.Mazes
+            .Include(m => m.Tiles)
+            .FirstOrDefaultAsync(m => m.Name == mazeName);
+
+        if (existingMaze != null)
+        {
+            _context.MazeTiles.RemoveRange(existingMaze.Tiles);
+            _context.Mazes.Remove(existingMaze);
+            await _context.SaveChangesAsync();
+        }
+
+        // Create new maze
+        var newMaze = new Maze
+        {
+            Name = mazeName,
+            CreatedAt = DateTime.UtcNow,
+            Tiles = new List<MazeTile>()
+        };
+
+        for (int row = 0; row < rows; row++)
+        {
+            for (int col = 0; col < columns; col++)
+            {
+                string tileType = (row == 0 || row == rows - 1 || col == 0 || col == columns - 1) ? "W" : "T";
+
+                newMaze.Tiles.Add(new MazeTile
+                {
+                    RowIndex = row,
+                    ColumnIndex = col,
+                    TileType = tileType,
+                    Maze = newMaze
+                });
+            }
+        }
+
+        _context.Mazes.Add(newMaze);
+        await _context.SaveChangesAsync();
+
+        return Ok($"Maze '{mazeName}' generated with {rows} rows and {columns} columns.");
     }
 }

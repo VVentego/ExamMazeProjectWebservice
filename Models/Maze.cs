@@ -6,8 +6,6 @@ namespace ExamMazeProjectWebservice.Models
     public class Maze
     {
         [Key]
-        public int MazeId { get; set; }  // PK
-
         [MaxLength(30)]
         [Required]
         public required string Name { get; set; }
@@ -16,11 +14,11 @@ namespace ExamMazeProjectWebservice.Models
         public DateTime CreatedAt { get; set; }
 
         [Timestamp]
-        public required byte[] RowVersion { get; set; }  // For EF concurrency
+        public byte[]? RowVersion { get; set; }  // For EF concurrency
 
         // Navigation
         public ICollection<MazeTile>? Tiles { get; set; }
 
-        public required ICollection<GameSession> Sessions { get; set; }
+        public ICollection<GameSession>? Sessions { get; set; }
     }
 }

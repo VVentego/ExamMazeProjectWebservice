@@ -22,10 +22,10 @@ namespace ExamMazeProjectWebservice.Controllers
         public async Task<ActionResult<IEnumerable<Player>>> GetPlayers() =>
        await _context.Players.ToListAsync();
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Player>> GetPlayer(int id)
+        [HttpGet("{name}")]
+        public async Task<ActionResult<Player>> GetPlayer(string name)
         {
-            var player = await _context.Players.FindAsync(id);
+            var player = await _context.Players.FindAsync(name);
             if (player == null) return NotFound();
             return player;
         }
@@ -40,7 +40,7 @@ namespace ExamMazeProjectWebservice.Controllers
             _context.Players.Add(player);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetPlayer), new { id = player.PlayerId }, player);
+            return CreatedAtAction(nameof(GetPlayer), new { name = player.Name }, player);
         }
 
         [HttpPut("{name}")]
@@ -63,14 +63,14 @@ namespace ExamMazeProjectWebservice.Controllers
 
                 await _context.SaveChangesAsync();
 
-                return CreatedAtAction(nameof(GetPlayer), new { id = player.PlayerId }, player);
+                return CreatedAtAction(nameof(GetPlayer), new { name = player.Name }, player);
             }
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeletePlayer(int id)
+        [HttpDelete("{name}")]
+        public async Task<IActionResult> DeletePlayer(string name)
         {
-            var player = await _context.Players.FindAsync(id);
+            var player = await _context.Players.FindAsync(name);
             if (player == null) return NotFound();
             _context.Players.Remove(player);
             await _context.SaveChangesAsync();

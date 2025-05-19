@@ -22,10 +22,10 @@ namespace ExamMazeProjectWebservice.Controllers
         public async Task<ActionResult<IEnumerable<MazeTile>>> GetTiles() =>
             await _context.MazeTiles.ToListAsync();
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<MazeTile>> GetTile(int id)
+        [HttpGet("{name}")]
+        public async Task<ActionResult<MazeTile>> GetTile(string name)
         {
-            var tile = await _context.MazeTiles.FindAsync(id);
+            var tile = await _context.MazeTiles.FindAsync(name);
             if (tile == null) return NotFound();
             return tile;
         }
@@ -35,22 +35,22 @@ namespace ExamMazeProjectWebservice.Controllers
         {
             _context.MazeTiles.Add(tile);
             await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetTile), new { id = tile.MazeId }, tile);
+            return CreatedAtAction(nameof(GetTile), new { id = tile.MazeName }, tile);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutTile(int id, MazeTile tile)
+        [HttpPut("{name}")]
+        public async Task<IActionResult> PutTile(string name, MazeTile tile)
         {
-            if (id != tile.MazeId) return BadRequest();
+            if (name != tile.MazeName) return BadRequest();
             _context.Entry(tile).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTile(int id)
+        [HttpDelete("{name}")]
+        public async Task<IActionResult> DeleteTile(string name)
         {
-            var tile = await _context.MazeTiles.FindAsync(id);
+            var tile = await _context.MazeTiles.FindAsync(name);
             if (tile == null) return NotFound();
             _context.MazeTiles.Remove(tile);
             await _context.SaveChangesAsync();

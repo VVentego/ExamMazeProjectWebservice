@@ -4,10 +4,10 @@ namespace ExamMazeProjectWebservice.Models
 {
     public class GameSession
     {
-        public int MazeId { get; set; }
+        public string MazeName { get; set; }
         public Maze Maze { get; set; }
 
-        public int PlayerId { get; set; }
+        public string PlayerName { get; set; }
         public Player Player { get; set; }
     }
 }

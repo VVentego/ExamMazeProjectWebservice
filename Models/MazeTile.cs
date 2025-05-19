@@ -5,9 +5,6 @@ namespace ExamMazeProjectWebservice.Models
 {
     public class MazeTile
     {
-        [Key]
-        public int MazeTileId { get; set; } // PK (could also use composite PK (MazeId + RowIndex + ColIndex) for stronger normalization)
-
         [Required]
         public int RowIndex { get; set; }
 
@@ -19,9 +16,10 @@ namespace ExamMazeProjectWebservice.Models
         public required string TileType { get; set; } // Only 'W' or 'T'
 
         // FK
-        public int MazeId { get; set; }
+        [Required]
+        public string? MazeName { get; set; }
 
-        [ForeignKey("MazeId")]
+        [ForeignKey("MazeName")]
         public required Maze Maze { get; set; }
     }
 }

@@ -19,7 +19,7 @@ namespace ExamMazeProjectWebservice
         {
             modelBuilder.Entity<Maze>(entity =>
             {
-                entity.HasKey(m => m.MazeId);
+                entity.HasKey(m => m.Name);
 
                 entity.Property(m => m.Name)
                       .HasMaxLength(30)
@@ -34,7 +34,7 @@ namespace ExamMazeProjectWebservice
 
             modelBuilder.Entity<Player>(entity =>
             {
-                entity.HasKey(p => p.PlayerId);
+                entity.HasKey(p => p.Name);
 
                 entity.Property(p => p.Name)
                       .HasMaxLength(30)
@@ -49,7 +49,9 @@ namespace ExamMazeProjectWebservice
 
             modelBuilder.Entity<MazeTile>(entity =>
             {
-                entity.Property(mt => mt.MazeTileId).IsRequired();
+                entity.Property(mt => mt.MazeName).IsRequired();
+
+                entity.HasKey(mt => new { mt.MazeName, mt.RowIndex, mt.ColumnIndex });
 
                 entity.Property(mt => mt.RowIndex)
                       .IsRequired();
@@ -63,13 +65,13 @@ namespace ExamMazeProjectWebservice
 
                 entity.HasOne(mt => mt.Maze)
                       .WithMany(m => m.Tiles)
-                      .HasForeignKey(mt => mt.MazeId)
+                      .HasForeignKey(mt => mt.MazeName)
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.ToTable(t => t.HasCheckConstraint("CK_MazeTile_TileType", "TileType IN ('W', 'T')"));
             });
 
-            modelBuilder.Entity<GameSession>().HasKey(sc => new { sc.PlayerId, sc.MazeId });
+            modelBuilder.Entity<GameSession>().HasKey(sc => new { sc.PlayerName, sc.MazeName });
         }
     }
 }

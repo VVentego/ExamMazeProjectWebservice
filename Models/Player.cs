@@ -5,10 +5,6 @@ namespace ExamMazeProjectWebservice.Models
 {
     public class Player
     {
-
-        [Key]
-        public int PlayerId { get; set; }  // PK
-
         [MaxLength(30)]
         [Key]
         [Required]

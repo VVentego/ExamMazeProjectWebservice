@@ -24,61 +24,47 @@ namespace ExamMazeProjectWebservice.Migrations
 
             modelBuilder.Entity("ExamMazeProjectWebservice.Models.GameSession", b =>
                 {
-                    b.Property<int>("PlayerId")
-                        .HasColumnType("int");
+                    b.Property<string>("PlayerName")
+                        .HasColumnType("nvarchar(30)");
 
-                    b.Property<int>("MazeId")
-                        .HasColumnType("int");
+                    b.Property<string>("MazeName")
+                        .HasColumnType("nvarchar(30)");
 
-                    b.HasKey("PlayerId", "MazeId");
+                    b.HasKey("PlayerName", "MazeName");
 
-                    b.HasIndex("MazeId");
+                    b.HasIndex("MazeName");
 
                     b.ToTable("GameSessions");
                 });
 
             modelBuilder.Entity("ExamMazeProjectWebservice.Models.Maze", b =>
                 {
-                    b.Property<int>("MazeId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MazeId"));
+                    b.Property<string>("Name")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
-                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.HasKey("MazeId");
+                    b.HasKey("Name");
 
                     b.ToTable("Mazes");
                 });
 
             modelBuilder.Entity("ExamMazeProjectWebservice.Models.MazeTile", b =>
                 {
-                    b.Property<int>("MazeTileId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MazeTileId"));
-
-                    b.Property<int>("ColumnIndex")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MazeId")
-                        .HasColumnType("int");
+                    b.Property<string>("MazeName")
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("RowIndex")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ColumnIndex")
                         .HasColumnType("int");
 
                     b.Property<string>("TileType")
@@ -86,9 +72,7 @@ namespace ExamMazeProjectWebservice.Migrations
                         .HasMaxLength(1)
                         .HasColumnType("nvarchar(1)");
 
-                    b.HasKey("MazeTileId");
-
-                    b.HasIndex("MazeId");
+                    b.HasKey("MazeName", "RowIndex", "ColumnIndex");
 
                     b.ToTable("MazeTiles", t =>
                         {
@@ -98,19 +82,12 @@ namespace ExamMazeProjectWebservice.Migrations
 
             modelBuilder.Entity("ExamMazeProjectWebservice.Models.Player", b =>
                 {
-                    b.Property<int>("PlayerId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PlayerId"));
+                    b.Property<string>("Name")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -118,7 +95,7 @@ namespace ExamMazeProjectWebservice.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.HasKey("PlayerId");
+                    b.HasKey("Name");
 
                     b.ToTable("Players");
                 });
@@ -127,13 +104,13 @@ namespace ExamMazeProjectWebservice.Migrations
                 {
                     b.HasOne("ExamMazeProjectWebservice.Models.Maze", "Maze")
                         .WithMany("Sessions")
-                        .HasForeignKey("MazeId")
+                        .HasForeignKey("MazeName")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("ExamMazeProjectWebservice.Models.Player", "Player")
                         .WithMany("Sessions")
-                        .HasForeignKey("PlayerId")
+                        .HasForeignKey("PlayerName")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -146,7 +123,7 @@ namespace ExamMazeProjectWebservice.Migrations
                 {
                     b.HasOne("ExamMazeProjectWebservice.Models.Maze", "Maze")
                         .WithMany("Tiles")
-                        .HasForeignKey("MazeId")
+                        .HasForeignKey("MazeName")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
