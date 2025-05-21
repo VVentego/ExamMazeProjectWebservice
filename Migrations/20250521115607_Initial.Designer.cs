@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ExamMazeProjectWebservice.Migrations
 {
     [DbContext(typeof(MazeDbContext))]
-    [Migration("20250519175529_Initial")]
+    [Migration("20250521115607_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
